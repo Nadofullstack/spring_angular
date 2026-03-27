@@ -1,0 +1,87 @@
+<div class="max-w-7xl mx-auto">
+  <!-- En-tête avec filtres de catégories -->
+  <div class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">Notre Menu</h1>
+    <p class="text-gray-600 text-lg mb-6">Découvrez nos délicieux plats</p>
+    
+    <!-- Filtres de catégories -->
+    <div class="flex flex-wrap justify-center gap-2">
+      <button 
+        class="px-4 py-2 rounded-full font-medium transition-all duration-200"
+        [class]="selectedCategory() === 'Tous' ? 'bg-orange-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'"
+        (click)="filterByCategory('Tous')">
+        Tous
+      </button>
+      @for (category of categories(); track category) {
+        <button 
+          class="px-4 py-2 rounded-full font-medium transition-all duration-200"
+          [class]="selectedCategory() === category ? 'bg-orange-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'"
+          (click)="filterByCategory(category)">
+          {{ category }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Grille de produits -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    @for (product of filteredProducts(); track product.id) {
+      <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+        <!-- Image du produit -->
+        <div class="relative h-48 overflow-hidden">
+          <img 
+            [src]="product.imageUrl" 
+            [alt]="product.name"
+            class="w-full h-full object-cover">
+          @if (!product.inStock) {
+            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+              Rupture de stock
+            </div>
+          }
+        </div>
+
+        <!-- Informations du produit -->
+        <div class="p-4">
+          <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ product.name }}</h3>
+          <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ product.description }}</p>
+          
+          <div class="flex items-center justify-between">
+            <span class="text-xl font-bold text-orange-600">{{ formatPrice(product.price) }}</span>
+            
+            <!-- Bouton d'ajout au panier -->
+            @if (product.inStock) {
+              @if (isInCart(product.id)) {
+                <div class="flex items-center gap-2">
+                  <span class="text-green-600 text-sm font-medium">
+                    ✓ {{ getQuantityInCart(product.id) }}
+                  </span>
+                  <button 
+                    class="w-8 h-8 bg-orange-500 text-white rounded-full hover:bg-orange-600 transition-colors font-bold"
+                    (click)="addToCart(product)">
+                    +
+                  </button>
+                </div>
+              } @else {
+                <button 
+                  class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium text-sm"
+                  (click)="addToCart(product)">
+                  Ajouter
+                </button>
+              }
+            } @else {
+              <button 
+                class="px-4 py-2 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed font-medium text-sm"
+                disabled>
+                Indisponible
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <div class="col-span-full text-center py-12">
+        <p class="text-gray-500 text-lg">Aucun produit disponible dans cette catégorie</p>
+      </div>
+    }
+  </div>
+</div>

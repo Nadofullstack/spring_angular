@@ -1,0 +1,114 @@
+<div class="max-w-6xl mx-auto">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Mon Panier</h1>
+    <p class="text-gray-600">{{ totalItems() }} article(s)</p>
+  </div>
+
+  @if (cartItems().length === 0) {
+    <!-- Panier vide -->
+    <div class="text-center py-16 bg-white rounded-xl shadow-md">
+      <div class="text-6xl mb-4">🛒</div>
+      <h2 class="text-2xl font-semibold text-gray-800 mb-2">Votre panier est vide</h2>
+      <p class="text-gray-600 mb-6">Ajoutez des produits pour commencer votre commande</p>
+      <button 
+        class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium"
+        (click)="continueShopping()">
+        Voir nos produits
+      </button>
+    </div>
+  } @else {
+    <!-- Contenu du panier -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Liste des articles -->
+      <div class="lg:col-span-2 space-y-4">
+        @for (item of cartItems(); track item.product.id) {
+          <div class="bg-white rounded-xl shadow-md p-4 flex gap-4">
+            <!-- Image du produit -->
+            <div class="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+              <img 
+                [src]="item.product.imageUrl" 
+                [alt]="item.product.name"
+                class="w-full h-full object-cover">
+            </div>
+
+            <!-- Informations du produit -->
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-semibold text-gray-800 truncate">{{ item.product.name }}</h3>
+              <p class="text-gray-600 text-sm truncate">{{ item.product.description }}</p>
+              <p class="text-orange-600 font-medium mt-1">{{ formatPrice(item.product.price) }} / unité</p>
+            </div>
+
+            <!-- Contrôles de quantité -->
+            <div class="flex flex-col items-end justify-between">
+              <div class="flex items-center gap-2">
+                <button 
+                  class="w-8 h-8 bg-gray-200 rounded-full hover:bg-gray-300 transition-colors font-bold text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  (click)="decreaseQuantity(item.product.id)"
+                  [disabled]="item.quantity <= 1">
+                  -
+                </button>
+                <span class="w-8 text-center font-semibold">{{ item.quantity }}</span>
+                <button 
+                  class="w-8 h-8 bg-gray-200 rounded-full hover:bg-gray-300 transition-colors font-bold text-gray-700"
+                  (click)="increaseQuantity(item.product.id)">
+                  +
+                </button>
+              </div>
+
+              <div class="text-lg font-bold text-gray-800">
+                {{ formatPrice(getItemSubtotal(item.product.price, item.quantity)) }}
+              </div>
+
+              <button 
+                class="text-red-500 hover:text-red-700 transition-colors p-1"
+                (click)="removeItem(item.product.id)"
+                title="Retirer du panier">
+                🗑️
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Résumé de la commande -->
+      <div class="bg-white rounded-xl shadow-md p-6 h-fit sticky top-24">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Résumé de la commande</h2>
+        
+        <div class="space-y-3 mb-6">
+          <div class="flex justify-between text-gray-600">
+            <span>Sous-total</span>
+            <span>{{ formatPrice(totalAmount()) }}</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>Frais de livraison</span>
+            <span class="text-green-600 font-medium">Gratuit</span>
+          </div>
+          <div class="border-t pt-3">
+            <div class="flex justify-between text-lg font-bold text-gray-800">
+              <span>Total</span>
+              <span class="text-orange-600">{{ formatPrice(totalAmount()) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <button 
+          class="w-full py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-semibold mb-3"
+          (click)="proceedToCheckout()">
+          Passer la commande
+        </button>
+
+        <button 
+          class="w-full py-2 text-red-500 hover:text-red-700 transition-colors font-medium text-sm"
+          (click)="clearCart()">
+          Vider le panier
+        </button>
+
+        <button 
+          class="w-full py-2 text-gray-600 hover:text-gray-800 transition-colors font-medium text-sm mt-2"
+          (click)="continueShopping()">
+          ← Continuer mes achats
+        </button>
+      </div>
+    </div>
+  }
+</div>

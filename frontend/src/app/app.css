@@ -1,0 +1,15 @@
+/* Styles globaux de l'application avec Tailwind */
+.app-container {
+  @apply min-h-screen flex flex-col bg-gray-100;
+}
+
+.main-content {
+  @apply flex-1 py-8 px-4 max-w-7xl mx-auto w-full;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-content {
+    @apply py-4 px-4;
+  }
+}
